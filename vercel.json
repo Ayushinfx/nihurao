@@ -6,5 +6,10 @@
     { "src": "app.js", "use": "@vercel/static" },
     { "src": "style.css", "use": "@vercel/static" },
     { "src": "support.css", "use": "@vercel/static" }
+  ],
+  "rewrites": [
+    { "source": "/api/health", "destination": "/api/health.js" },
+    { "source": "/api/chat", "destination": "/api/chat.js" },
+    { "source": "/api/transcribe", "destination": "/api/transcribe.js" }
   ]
 }

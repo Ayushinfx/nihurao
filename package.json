@@ -1,0 +1,13 @@
+{
+  "name": "little-wins-student-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A student support dashboard with a Gemini-powered conversational guide.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

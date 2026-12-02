@@ -76,11 +76,17 @@ function validateMessages(payload) {
   return null;
 }
 
+function getProviderConfig(options = {}) {
+  return {
+    apiKey: options.apiKey === undefined ? process.env.SARVAM_API_KEY : options.apiKey,
+    chatModel: options.chatModel || process.env.SARVAM_CHAT_MODEL || 'sarvam-105b-conversations',
+    sttModel: options.sttModel || process.env.SARVAM_STT_MODEL || 'saaras:v4',
+    fetchImpl: options.fetchImpl || fetch,
+  };
+}
+
 function createServer(options = {}) {
-  const apiKey = options.apiKey === undefined ? process.env.SARVAM_API_KEY : options.apiKey;
-  const chatModel = options.chatModel || process.env.SARVAM_CHAT_MODEL || 'sarvam-105b-conversations';
-  const sttModel = options.sttModel || process.env.SARVAM_STT_MODEL || 'saaras:v4';
-  const fetchImpl = options.fetchImpl || fetch;
+  const { apiKey, chatModel, sttModel, fetchImpl } = getProviderConfig(options);
   const root = options.staticRoot || ROOT;
 
   return http.createServer((request, response) => {
@@ -300,4 +306,12 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, validateMessages, validateAudioPayload };
+module.exports = {
+  createServer,
+  getProviderConfig,
+  handleChatRequest,
+  handleTranscriptionRequest,
+  sendJson,
+  validateMessages,
+  validateAudioPayload,
+};

@@ -1,6 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('./server');
+const vercelChat = require('./api/chat');
+const vercelHealth = require('./api/health');
+const vercelTranscribe = require('./api/transcribe');
 
 async function startServer(options) {
   const server = createServer(options);
@@ -29,6 +32,49 @@ function makeWav() {
   wav.writeUInt32LE(2, 40);
   return wav;
 }
+
+function makeResponse() {
+  return {
+    headers: {},
+    setHeader(name, value) {
+      this.headers[name] = value;
+    },
+    writeHead(status, headers) {
+      this.statusCode = status;
+      Object.assign(this.headers, headers);
+    },
+    end(body) {
+      this.body = body;
+    },
+  };
+}
+
+test('exposes health and missing-key errors through Vercel function handlers', async () => {
+  const originalApiKey = process.env.SARVAM_API_KEY;
+  delete process.env.SARVAM_API_KEY;
+
+  try {
+    const healthResponse = makeResponse();
+    vercelHealth({ method: 'GET' }, healthResponse);
+    assert.equal(healthResponse.statusCode, 200);
+    assert.deepEqual(JSON.parse(healthResponse.body), {
+      configured: false,
+      chatModel: 'sarvam-105b-conversations',
+      sttModel: 'saaras:v4',
+    });
+
+    const chatResponse = makeResponse();
+    await vercelChat({ method: 'POST' }, chatResponse);
+    assert.equal(chatResponse.statusCode, 503);
+
+    const transcriptionResponse = makeResponse();
+    await vercelTranscribe({ method: 'POST' }, transcriptionResponse);
+    assert.equal(transcriptionResponse.statusCode, 503);
+  } finally {
+    if (originalApiKey === undefined) delete process.env.SARVAM_API_KEY;
+    else process.env.SARVAM_API_KEY = originalApiKey;
+  }
+});
 
 test('proxies the conversation to Sarvam and returns the generated reply', async (t) => {
   let upstreamUrl;

@@ -21,6 +21,10 @@ Set `SARVAM_CHAT_MODEL` or `SARVAM_STT_MODEL` to override the default models.
 
 If a request fails, the page shows safe guidance for common API-key, quota, and service errors. Restart the server after changing environment variables.
 
+## Deploy to Vercel
+
+Import this repository into Vercel and add `SARVAM_API_KEY` under the project's Environment Variables for the deployments you use. Redeploy after saving the variable. The `api/` directory provides Vercel functions for health, chat, and transcription; the static page and assets are served from the project root.
+
 ## Existing demo features
 
 The progress form estimates a score from previous score, attendance, weekly study time, and home support using a simple weighted formula in `app.js`. It is illustrative, not a trained or validated prediction model. The classroom summary and insight are examples.
